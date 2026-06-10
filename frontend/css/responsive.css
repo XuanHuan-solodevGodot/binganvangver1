@@ -1,0 +1,102 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   responsive.css — Tablet and mobile breakpoints
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Tablet (≤ 900px) ────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .viewer-section {
+    grid-template-columns: 1fr;
+  }
+
+  .letter-info {
+    order: -1; /* show info card above viewer on tablet */
+  }
+}
+
+/* ── Mobile (≤ 640px) ────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  :root {
+    --gap-lg: 1.25rem;
+    --gap-md: 0.9rem;
+  }
+
+  .app-main {
+    padding: var(--gap-md) 0.9rem var(--gap-xl);
+  }
+
+  /* Header */
+  .header-inner {
+    padding: 0.7rem 1rem;
+    flex-wrap: wrap;
+  }
+  .logo-text { font-size: 1.1rem; }
+  .header-nav { margin-left: auto; }
+  .nav-btn { font-size: 0.8rem; padding: 0.4rem 0.7rem; }
+
+  /* Input */
+  .input-panel {
+    padding: var(--gap-md) 1rem;
+  }
+  .input-row { flex-wrap: wrap; }
+  .text-input { font-size: 1rem; }
+  .btn span { display: none; }
+  .btn { padding: 0.75rem 1rem; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Progress */
+  .progress-section {
+    padding: var(--gap-md) 1rem;
+  }
+  .char-chip {
+    width:  2rem;
+    height: 2rem;
+    font-size: 0.85rem;
+  }
+
+  /* Viewer */
+  .viewer-container {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--r-md);
+  }
+
+  /* Controls */
+  .control-panel {
+    padding: var(--gap-md) 1rem;
+  }
+  .ctrl-btn--nav { width: 44px; height: 44px; }
+  .ctrl-btn--play { width: 56px; height: 56px; font-size: 1.2rem; }
+
+  /* Alphabet grid */
+  .alphabet-grid {
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  }
+  .section-title { font-size: 1.5rem; }
+
+  /* Letter info card */
+  .letter-big { font-size: 3.5rem; min-width: 3rem; }
+  .letter-info { padding: var(--gap-md) 1rem; }
+}
+
+/* ── Very small (≤ 380px) ────────────────────────────────────────────────── */
+@media (max-width: 380px) {
+  .alphabet-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .alpha-card-letter { font-size: 1.4rem; }
+  .alpha-card-label  { display: none; }
+}
+
+/* ── Touch devices: swipe hint ────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  .viewer-container::after {
+    content:     '← Swipe →';
+    position:    absolute;
+    bottom:      0.75rem;
+    left:        50%;
+    transform:   translateX(-50%);
+    font-size:   0.7rem;
+    color:       rgba(255,255,255,0.3);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+}

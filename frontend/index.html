@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Language Translator 3D</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/viewer.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/darkmode.css" />
+
+  <!-- Three.js from CDN (ES module importmap) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three":             "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+        "three/addons/":     "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="var(--accent)"/>
+            <path d="M10 26V14a2 2 0 0 1 2-2h2v8h4V12h2a2 2 0 0 1 2 2v12" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="27" cy="12" r="3" fill="#fff"/>
+          </svg>
+        </div>
+        <span class="logo-text">Sign<strong>3D</strong></span>
+      </div>
+
+      <nav class="header-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="translator" aria-pressed="true">Translator</button>
+        <button class="nav-btn" data-view="alphabet" aria-pressed="false">Alphabet</button>
+      </nav>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">
+        <span class="theme-icon theme-icon--moon">🌙</span>
+        <span class="theme-icon theme-icon--sun">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ══════════════════════════════════════════════════════════════════ -->
+  <main class="app-main">
+
+    <!-- ── View: Translator ───────────────────────────────────────────────── -->
+    <section class="view view--translator active" id="viewTranslator" aria-label="Translator">
+
+      <!-- Input Panel -->
+      <div class="input-panel">
+        <label class="input-label" for="textInput">Enter text (A–Z)</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="textInput"
+            class="text-input"
+            placeholder="Type something… e.g. HELLO"
+            maxlength="100"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="charCount"
+          />
+          <button class="btn btn--primary" id="translateBtn" aria-label="Translate text">
+            <span>Translate</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.707 2.293a1 1 0 0 0-1.414 0l-7 7a1 1 0 0 0 1.414 1.414L9 5.414V17a1 1 0 1 0 2 0V5.414l5.293 5.293a1 1 0 0 0 1.414-1.414l-7-7z"/></svg>
+          </button>
+          <button class="btn btn--ghost" id="clearBtn" aria-label="Clear input">✕</button>
+        </div>
+        <div class="input-meta">
+          <span id="charCount" class="char-count">0 / 100</span>
+          <span class="input-hint">Supports A–Z, spaces ignored for signs</span>
+        </div>
+        <div id="inputError" class="input-error" role="alert" aria-live="polite"></div>
+      </div>
+
+      <!-- Character Progress Bar -->
+      <div class="progress-section" id="progressSection" hidden>
+        <div class="progress-header">
+          <span class="progress-label" id="progressLabel">Character 1 of 5</span>
+          <span class="current-char-badge" id="currentCharBadge">H</span>
+        </div>
+        <div class="char-strip" id="charStrip" role="list" aria-label="Character sequence"></div>
+      </div>
+
+      <!-- 3D Viewer -->
+      <div class="viewer-section">
+        <div class="viewer-container" id="viewerContainer" role="img" aria-label="3D hand sign viewer">
+
+          <!-- Loading overlay -->
+          <div class="viewer-loading" id="viewerLoading" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="loading-text">Loading model…</p>
+          </div>
+
+          <!-- Empty state -->
+          <div class="viewer-empty" id="viewerEmpty">
+            <div class="empty-icon" aria-hidden="true">✋</div>
+            <p class="empty-title">Enter text to begin</p>
+            <p class="empty-sub">Your 3D sign will appear here</p>
+          </div>
+
+          <!-- Error state -->
+          <div class="viewer-error" id="viewerError" hidden role="alert">
+            <div class="error-icon" aria-hidden="true">⚠️</div>
+            <p class="error-title" id="errorTitle">Model not found</p>
+            <p class="error-sub" id="errorSub">This letter's 3D model is not available.</p>
+          </div>
+
+          <!-- THREE.js canvas goes here (injected by viewer.js) -->
+          <canvas id="threeCanvas" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- Letter Info Card -->
+        <div class="letter-info" id="letterInfo" hidden>
+          <div class="letter-info-header">
+            <span class="letter-big" id="letterBig">H</span>
+            <div class="letter-meta">
+              <p class="letter-name" id="letterName">Letter H</p>
+              <p class="letter-desc" id="letterDesc">Hand shape description…</p>
+            </div>
+          </div>
+          <p class="letter-hint" id="letterHint"></p>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="control-panel" id="controlPanel" hidden>
+
+        <!-- Navigation -->
+        <div class="nav-controls">
+          <button class="ctrl-btn ctrl-btn--nav" id="prevBtn" aria-label="Previous character" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="autoplay-controls">
+            <button class="ctrl-btn ctrl-btn--play" id="playBtn" aria-label="Play / Pause auto-play">
+              <span class="play-icon">▶</span>
+            </button>
+            <div class="speed-control">
+              <label for="speedSlider" class="sr-only">Speed</label>
+              <input type="range" id="speedSlider" class="speed-slider" min="500" max="3000" step="250" value="1500" aria-label="Playback speed" />
+              <span class="speed-label" id="speedLabel">1.5s</span>
+            </div>
+          </div>
+
+          <button class="ctrl-btn ctrl-btn--nav" id="nextBtn" aria-label="Next character" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Viewer Controls -->
+        <div class="viewer-controls-row">
+          <button class="ctrl-btn ctrl-btn--sm" id="resetCameraBtn" title="Reset camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reset View</span>
+          </button>
+          <button class="ctrl-btn ctrl-btn--sm" id="toggleRotateBtn" title="Toggle auto-rotate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+            <span>Auto Rotate</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── View: Alphabet ─────────────────────────────────────────────────── -->
+    <section class="view view--alphabet" id="viewAlphabet" aria-label="Full alphabet reference" hidden>
+      <div class="alphabet-header">
+        <h2 class="section-title">ASL Finger Spelling Alphabet</h2>
+        <p class="section-sub">Click any letter to view its 3D model</p>
+      </div>
+      <div class="alphabet-grid" id="alphabetGrid" role="list"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══ FOOTER ════════════════════════════════════════════════════════════════ -->
+  <footer class="app-footer">
+    <p>Sign Language Translator 3D &mdash; ASL Finger Spelling &mdash; Built with Three.js</p>
+  </footer>
+
+  <!-- ═══ JAVASCRIPT (ES Modules) ══════════════════════════════════════════════ -->
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>

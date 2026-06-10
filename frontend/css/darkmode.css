@@ -1,0 +1,50 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   darkmode.css — Light mode overrides
+   Default is dark; light mode applies when data-theme="light" is on <html>
+═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="light"] {
+  --bg:         #f4f5f8;
+  --surface:    #ffffff;
+  --surface-2:  #eef0f6;
+  --border:     #dde0ea;
+  --text:       #1a1d2e;
+  --text-muted: #717592;
+  --accent:     #5b52f0;
+  --accent-2:   #e85d5d;
+  --accent-glow:rgba(91, 82, 240, 0.25);
+  --success:    #0fa89e;
+}
+
+/* Header backdrop in light mode */
+[data-theme="light"] .app-header {
+  background: rgba(244, 245, 248, 0.88);
+}
+
+/* Viewer bg in light mode */
+[data-theme="light"] .viewer-container {
+  background: #ffffff;
+  background-image:
+    radial-gradient(ellipse at 30% 30%, rgba(91,82,240,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, rgba(232,93,93,0.04) 0%, transparent 60%);
+}
+
+/* Transition overlay for light mode */
+[data-theme="light"] .viewer-transition.fade-in {
+  background: #f4f5f8;
+}
+
+/* Theme toggle icon swap */
+[data-theme="light"] .theme-icon--moon { display: none; }
+[data-theme="light"] .theme-icon--sun  { display: block; }
+
+/* Scrollbar in light mode */
+[data-theme="light"] ::-webkit-scrollbar-track { background: #eef0f6; }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: #c8cad8; }
+
+/* Spinner color in light mode */
+[data-theme="light"] .spinner { border-top-color: var(--accent); border-color: #dde0ea; }
+
+/* Nav btn light mode */
+[data-theme="light"] .nav-btn:hover     { background: var(--surface-2); }
+[data-theme="light"] .nav-btn.active    { background: var(--surface-2); }

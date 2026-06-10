@@ -1,0 +1,334 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   viewer.css — 3D viewer container, overlays, controls, letter info card
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Viewer Section ──────────────────────────────────────────────────────── */
+.viewer-section {
+  display:   grid;
+  grid-template-columns: 1fr 320px;
+  gap:       var(--gap-md);
+  margin-bottom: var(--gap-md);
+  align-items: start;
+}
+
+/* ── Viewer Container ────────────────────────────────────────────────────── */
+.viewer-container {
+  position:      relative;
+  aspect-ratio:  4 / 3;
+  background:    var(--surface);
+  border:        1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow:      hidden;
+  /* subtle animated gradient bg */
+  background-image: radial-gradient(ellipse at 30% 30%, rgba(108,99,255,0.08) 0%, transparent 60%),
+                    radial-gradient(ellipse at 70% 70%, rgba(255,107,107,0.05) 0%, transparent 60%);
+}
+
+/* The THREE.js canvas fills the container */
+#threeCanvas {
+  position:      absolute;
+  inset:         0;
+  width:         100% !important;
+  height:        100% !important;
+  display:       block;
+  touch-action:  none; /* allow OrbitControls pointer events */
+}
+
+/* ── Loading Overlay ─────────────────────────────────────────────────────── */
+.viewer-loading {
+  position:        absolute;
+  inset:           0;
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--gap-sm);
+  background:      rgba(13, 15, 20, 0.75);
+  backdrop-filter: blur(4px);
+  z-index:         10;
+  transition:      opacity var(--trans-med);
+}
+
+.viewer-loading.hidden {
+  opacity:        0;
+  pointer-events: none;
+}
+
+.spinner {
+  width:         44px;
+  height:        44px;
+  border:        3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation:     spin 0.8s linear infinite;
+}
+
+.loading-text {
+  font-size:   0.85rem;
+  color:       var(--text-muted);
+  animation:   pulse 1.5s ease infinite;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.viewer-empty {
+  position:        absolute;
+  inset:           0;
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--gap-sm);
+  z-index:         5;
+  transition:      opacity var(--trans-med);
+}
+
+.viewer-empty.hidden {
+  opacity:        0;
+  pointer-events: none;
+}
+
+.empty-icon {
+  font-size:   4rem;
+  animation:   float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-size:   1.2rem;
+  font-weight: 700;
+  color:       var(--text);
+}
+
+.empty-sub {
+  font-size: 0.85rem;
+  color:     var(--text-muted);
+}
+
+/* ── Error State ─────────────────────────────────────────────────────────── */
+.viewer-error {
+  position:        absolute;
+  inset:           0;
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--gap-sm);
+  background:      var(--surface);
+  z-index:         8;
+}
+
+.error-icon   { font-size: 3rem; }
+.error-title  {
+  font-family: var(--font-display);
+  font-size:   1.1rem;
+  font-weight: 700;
+  color:       var(--accent-2);
+}
+.error-sub    { font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 0 1rem; }
+
+/* ── Letter Info Card ────────────────────────────────────────────────────── */
+.letter-info {
+  background:    var(--surface);
+  border:        1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding:       var(--gap-md) var(--gap-lg);
+  animation:     fadeIn var(--trans-med) both;
+  height:        fit-content;
+}
+
+.letter-info-header {
+  display:     flex;
+  align-items: flex-start;
+  gap:         var(--gap-md);
+  margin-bottom: var(--gap-sm);
+}
+
+.letter-big {
+  font-family: var(--font-display);
+  font-size:   4.5rem;
+  font-weight: 800;
+  color:       var(--accent);
+  line-height: 1;
+  min-width:   4rem;
+  text-align:  center;
+  /* glow effect */
+  text-shadow: 0 0 40px var(--accent-glow);
+}
+
+.letter-meta { flex: 1; }
+
+.letter-name {
+  font-family: var(--font-display);
+  font-size:   1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.letter-desc {
+  font-size:   0.88rem;
+  color:       var(--text-muted);
+  line-height: 1.6;
+}
+
+.letter-hint {
+  font-size:   0.82rem;
+  color:       var(--success);
+  background:  rgba(78, 205, 196, 0.1);
+  border:      1px solid rgba(78, 205, 196, 0.2);
+  border-radius: var(--r-sm);
+  padding:     0.5rem 0.75rem;
+  margin-top:  var(--gap-sm);
+}
+
+.letter-hint::before { content: '💡 '; }
+
+/* ── Control Panel ───────────────────────────────────────────────────────── */
+.control-panel {
+  background:    var(--surface);
+  border:        1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding:       var(--gap-md) var(--gap-lg);
+  display:       flex;
+  flex-direction: column;
+  gap:           var(--gap-md);
+  animation:     fadeIn var(--trans-med) both;
+}
+
+.nav-controls {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--gap-md);
+}
+
+/* Control Buttons */
+.ctrl-btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.4rem;
+  border:          1px solid var(--border);
+  border-radius:   var(--r-md);
+  background:      var(--surface-2);
+  color:           var(--text);
+  cursor:          pointer;
+  transition:      var(--trans-fast);
+  font-family:     var(--font-body);
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color:        var(--accent);
+}
+.ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor:  not-allowed;
+}
+.ctrl-btn:active:not(:disabled) { transform: scale(0.95); }
+
+.ctrl-btn--nav {
+  width:  52px;
+  height: 52px;
+}
+.ctrl-btn--nav svg { width: 22px; height: 22px; }
+
+.ctrl-btn--play {
+  width:        64px;
+  height:       64px;
+  font-size:    1.4rem;
+  border-radius: 50%;
+  border-color: var(--accent);
+  background:   var(--accent);
+  color:        #fff;
+  box-shadow:   0 4px 20px var(--accent-glow);
+}
+.ctrl-btn--play:hover:not(:disabled) {
+  background:   #7b74ff;
+  border-color: #7b74ff;
+  color:        #fff;
+}
+.ctrl-btn--play.playing {
+  background:   var(--accent-2);
+  border-color: var(--accent-2);
+  box-shadow:   0 4px 20px rgba(255,107,107,0.35);
+}
+
+.ctrl-btn--sm {
+  padding:     0.5rem 0.9rem;
+  font-size:   0.8rem;
+  font-weight: 500;
+}
+.ctrl-btn--sm svg { width: 14px; height: 14px; }
+.ctrl-btn--sm.active {
+  border-color: var(--accent);
+  color:        var(--accent);
+  background:   rgba(108,99,255,0.12);
+}
+
+/* Autoplay Controls */
+.autoplay-controls {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            0.5rem;
+}
+
+.speed-control {
+  display:     flex;
+  align-items: center;
+  gap:         0.5rem;
+}
+
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width:      80px;
+  height:     4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline:    none;
+  cursor:     pointer;
+}
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width:        14px;
+  height:       14px;
+  background:   var(--accent);
+  border-radius: 50%;
+  cursor:       pointer;
+  transition:   var(--trans-fast);
+}
+.speed-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.speed-label {
+  font-size:   0.75rem;
+  color:       var(--text-muted);
+  min-width:   2.4rem;
+}
+
+/* Viewer Controls Row */
+.viewer-controls-row {
+  display:         flex;
+  justify-content: center;
+  gap:             var(--gap-sm);
+}
+
+/* ── Transition Overlay for model swapping ───────────────────────────────── */
+.viewer-transition {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9;
+  transition: opacity 0.2s ease;
+}
+.viewer-transition.fade-in  { opacity: 0.85; }
+.viewer-transition.fade-out { opacity: 0; }
